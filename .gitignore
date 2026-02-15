@@ -1,0 +1,11 @@
+node_modules/
+pos.db
+.env
+.env.local
+*.log
+.DS_Store
+Thumbs.db
+dist/
+out/
+*.sqlite
+*.db-journal

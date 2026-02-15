@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Pop-up POS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="app-header">
+        <div>
+          <h1>Pop-up POS Pro</h1>
+          <p>Acai • Sobyaholic • Shared</p>
+        </div>
+        <div class="header-right">
+          <span id="business-period">1 Month Business</span>
+          <button id="new-order-btn" class="btn secondary">New Order</button>
+        </div>
+      </header>
+
+      <nav class="top-nav">
+        <button class="top-nav-btn active" data-view="dashboard">Dashboard</button>
+        <button class="top-nav-btn" data-view="pos">POS</button>
+        <button class="top-nav-btn" data-view="orders">Orders</button>
+        <button class="top-nav-btn" data-view="history">History</button>
+        <button class="top-nav-btn" data-view="registers">Registers</button>
+        <button class="top-nav-btn" data-view="settings" id="nav-settings">Settings</button>
+      </nav>
+
+      <main>
+        <section id="view-dashboard" class="view">
+          <div class="view-header-row">
+            <h2>Today overview</h2>
+          </div>
+          <div id="dashboard-panel" class="card">
+            <!-- filled by JS -->
+          </div>
+        </section>
+
+        <section id="view-pos" class="view hidden layout">
+          <section class="order-panel">
+            <header class="order-header">
+              <h2>Current Order</h2>
+              <div class="order-meta">
+                <label>
+                  Receipt #
+                  <input type="text" id="receipt-number" placeholder="Auto" />
+                </label>
+              </div>
+            </header>
+
+            <div class="order-items" id="order-items"></div>
+
+            <div class="order-footer">
+              <div class="totals">
+                <div class="row">
+                  <span>Subtotal</span>
+                  <span id="subtotal">0 EGP</span>
+                </div>
+                <div class="row">
+                  <span>Payment method</span>
+                  <span>
+                    <select id="payment-method">
+                      <option value="cash">Cash</option>
+                      <option value="card">Card</option>
+                      <option value="wallet">Wallet</option>
+                    </select>
+                  </span>
+                </div>
+                <div class="row grand-total">
+                  <span>Total</span>
+                  <span id="total">0 EGP</span>
+                </div>
+              </div>
+              <div class="order-actions">
+                <button id="pay-cash-btn" class="btn primary">Cash</button>
+                <button id="pay-card-btn" class="btn primary">Card</button>
+                <button id="clear-order-btn" class="btn secondary">Clear</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="products-panel">
+          <div class="products-toolbar">
+            <div class="tabs">
+              <button class="tab active" data-tab="acai">Acai</button>
+              <button class="tab" data-tab="sobya">Sobyaholic</button>
+              <button class="tab" data-tab="shared">Shared</button>
+            </div>
+            <div class="search-box">
+              <input
+                type="text"
+                id="product-search"
+                placeholder="Search items..."
+                autocomplete="off"
+              />
+            </div>
+          </div>
+
+          <div class="tab-content active" id="tab-acai">
+            <h2>Acai Bowls</h2>
+            <div class="product-grid" id="acai-bowls"></div>
+
+            <h2 class="section-title">Acai Smoothies</h2>
+            <div class="product-grid" id="acai-smoothies"></div>
+
+            <div class="info-box">
+              <h3>Toppings Rules</h3>
+              <ul>
+                <li>Small bowl: 2 free toppings</li>
+                <li>Medium/Large: 3 free toppings</li>
+                <li>Extra topping: 15 EGP each</li>
+                <li>Offer: Buy 2 extra toppings, get the 3rd free</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="tab-content" id="tab-sobya">
+            <h2>Sobyaholic Drinks</h2>
+            <div class="product-grid" id="sobya-drinks"></div>
+          </div>
+
+          <div class="tab-content" id="tab-shared">
+            <h2>Shared Items</h2>
+            <div class="product-grid" id="shared-items"></div>
+          </div>
+          </section>
+        </section>
+
+        <section id="view-orders" class="view hidden">
+          <div class="view-header-row">
+            <h2>Orders</h2>
+            <div>
+              <input
+                type="text"
+                id="orders-filter"
+                placeholder="Search receipt # or date..."
+                style="margin-right: 8px; padding: 4px 8px; font-size: 12px;"
+              />
+              <button id="export-csv-btn" class="btn secondary">Export CSV</button>
+              <button id="refresh-orders-btn" class="btn secondary" onclick="loadOrdersView()">Refresh</button>
+            </div>
+          </div>
+          <div id="orders-list" class="card">
+            <!-- filled by JS -->
+          </div>
+        </section>
+
+        <section id="view-history" class="view hidden">
+          <div class="view-header-row">
+            <h2>History</h2>
+            <div>
+              <button id="export-history-csv-btn" class="btn secondary">Export CSV</button>
+            </div>
+          </div>
+          <div id="history-panel" class="card">
+            <!-- filled by JS -->
+          </div>
+        </section>
+
+        <section id="view-registers" class="view hidden">
+          <div class="view-header-row">
+            <h2>Registers</h2>
+          </div>
+          <div id="registers-panel" class="card">
+            <!-- filled by JS -->
+          </div>
+        </section>
+
+        <section id="view-settings" class="view hidden">
+          <div class="view-header-row">
+            <h2>Settings</h2>
+          </div>
+          <div id="settings-panel" class="card">
+            <div id="settings-printer-section" class="settings-section">
+              <h3>Receipt printer (58mm USB)</h3>
+              <p id="printer-status-msg" class="muted">Checking…</p>
+              <p id="printer-debug-msg" class="muted" style="font-size:12px; margin-top:4px;"></p>
+              <p class="muted" style="margin-bottom:8px;">Click the button below to detect the printer. If macOS asks to allow USB access, click <strong>Allow</strong>.</p>
+              <button type="button" id="printer-check-btn" class="btn secondary">Check printer</button>
+              <div id="printer-mac-hint" class="info-box" style="margin-top:12px; display:none;">
+                <strong>If your Mac already sees the printer</strong>
+                <ul style="margin:8px 0 0 0; padding-left:18px;">
+                  <li>If the printer is in Printers &amp; Scanners, remove it first (see below). Then when you click Check printer, macOS may show: <em>“POS would like to access your USB device.”</em> Click <strong>Allow</strong>.</li>
+                  <li><strong>Remove the printer from System Settings → Printers &amp; Scanners</strong> (minus button). If it's added there, this app can't use it. Then click Check printer again.</li>
+                  <li>Keep the thermal printer plugged in and powered on, then click <strong>Check printer</strong> again.</li>
+                </ul>
+              </div>
+              <div class="settings-section" style="margin-top:20px;">
+                <h4>Manual setup (if auto-detect fails)</h4>
+                <p class="muted" style="font-size:12px;">Find your printer: <strong>Apple menu → About This Mac → System Report → USB</strong>. Note <strong>Vendor ID</strong> and <strong>Product ID</strong> (hex, e.g. 04b8 and 0e28). Remove the printer from System Settings → Printers &amp; Scanners first.</p>
+                <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:8px;">
+                  <label>Vendor ID (hex): <input type="text" id="printer-vid" placeholder="04b8" style="width:80px;" /></label>
+                  <label>Product ID (hex): <input type="text" id="printer-pid" placeholder="0e28" style="width:80px;" /></label>
+                  <button type="button" id="printer-save-config-btn" class="btn primary">Save &amp; use this printer</button>
+                </div>
+                <p id="printer-config-status" class="muted" style="font-size:12px; margin-top:6px;"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="modifier-dialog-template">
+      <div class="modal-backdrop">
+        <div class="modal">
+          <header class="modal-header">
+            <h3 id="modal-title"></h3>
+          </header>
+          <div class="modal-body">
+            <div id="base-info"></div>
+            <div id="modifiers-container"></div>
+          </div>
+          <footer class="modal-footer">
+            <div class="modal-totals">
+              <span>Line total:</span>
+              <strong id="modal-line-total">0 EGP</strong>
+            </div>
+            <div class="modal-actions">
+              <button class="btn secondary" id="modal-cancel">Cancel</button>
+              <button class="btn primary" id="modal-add">Add to Order</button>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </template>
+
+    <template id="print-dialog-template">
+      <div class="modal-backdrop">
+        <div class="modal">
+          <header class="modal-header">
+            <h3>Receipt preview</h3>
+          </header>
+          <div class="modal-body">
+            <div id="print-order-summary" class="info-box"></div>
+          </div>
+          <footer class="modal-footer">
+            <div class="modal-totals">
+              <span>Total:</span>
+              <strong id="print-dialog-total">0 EGP</strong>
+            </div>
+            <div class="modal-actions">
+              <button class="btn secondary" id="print-dialog-cancel">Cancel</button>
+              <button class="btn primary" id="print-dialog-print">Print receipt</button>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </template>
+
+    <template id="ticket-details-template">
+      <div class="modal-backdrop">
+        <div class="modal">
+          <header class="modal-header">
+            <h3>Order details</h3>
+          </header>
+          <div class="modal-body">
+            <div id="ticket-details-meta" class="info-box"></div>
+            <table class="receipt-table" style="margin-top:8px;">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Toppings/Modifiers</th>
+                  <th>Qty</th>
+                  <th>Price</th>
+                </tr>
+              </thead>
+              <tbody id="ticket-details-lines"></tbody>
+            </table>
+          </div>
+          <footer class="modal-footer">
+            <div class="modal-totals">
+              <span>Total:</span>
+              <strong id="ticket-details-total">0</strong>
+            </div>
+            <div class="modal-actions">
+              <button class="btn secondary" id="ticket-details-close">Close</button>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </template>
+
+    <template id="register-orders-template">
+      <div class="modal-backdrop">
+        <div class="modal">
+          <header class="modal-header">
+            <h3 id="register-orders-title">Register orders</h3>
+          </header>
+          <div class="modal-body">
+            <div id="register-orders-meta" class="info-box" style="white-space: normal; font-family: system-ui, sans-serif;"></div>
+            <div id="register-orders-table-wrapper" style="margin-top:16px; max-height: 400px; overflow-y: auto;"></div>
+          </div>
+          <footer class="modal-footer">
+            <div class="modal-actions" style="margin-left:auto;">
+              <button class="btn secondary" id="register-orders-close">Close</button>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </template>
+
+    <template id="close-register-template">
+      <div class="modal-backdrop">
+        <div class="modal">
+          <header class="modal-header">
+            <h3>Close register</h3>
+          </header>
+          <div class="modal-body">
+            <div id="close-reg-summary" class="info-box" style="white-space: pre-line; font-family: monospace; font-size: 11px; line-height: 1.6;"></div>
+            <div class="base-info-row" style="margin-top:12px;">
+              <strong>Counted cash:</strong>
+              <input
+                type="number"
+                id="close-reg-counted"
+                style="margin-left:6px; padding:6px 8px; width:140px; font-size:13px; border-radius: 6px; border: 1px solid #d1d5db;"
+              />
+            </div>
+          </div>
+          <footer class="modal-footer">
+            <div class="modal-actions" style="margin-left:auto;">
+              <button class="btn secondary" id="close-reg-cancel">Cancel</button>
+              <button class="btn primary" id="close-reg-confirm">Confirm close</button>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </template>
+
+    <template id="receipt-template">
+      <div class="receipt">
+        <div class="receipt-header">
+          <div class="receipt-shop">
+            <span>ACAI</span>
+            <span class="receipt-x">X</span>
+            <span>SOBYAHOLIC</span>
+          </div>
+        </div>
+
+        <div class="receipt-order-number" id="r-receipt-no-box">
+          #<span id="r-receipt-no"></span>
+        </div>
+
+        <div class="receipt-meta">
+          <div class="meta-row">
+            <span id="r-date"></span>
+          </div>
+        </div>
+
+        <div class="receipt-separator dotted"></div>
+
+        <table class="receipt-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Toppings/Modifiers</th>
+              <th>Qty</th>
+              <th>Price</th>
+            </tr>
+          </thead>
+          <tbody id="r-items"></tbody>
+        </table>
+
+        <div class="receipt-separator dotted"></div>
+
+        <div class="receipt-totals">
+          <div class="row grand-total">
+            <span>Total</span>
+            <strong id="r-total"></strong>
+          </div>
+        </div>
+
+        <div class="receipt-separator dotted"></div>
+
+        <div class="receipt-thankyou">
+          THANK YOU
+        </div>
+      </div>
+    </template>
+
+    <script src="pos.js"></script>
+  </body>
+</html>
+
